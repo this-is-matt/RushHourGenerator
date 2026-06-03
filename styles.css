@@ -1,0 +1,115 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; margin: 0; }
+
+/* Print pages — screen styling */
+.print-page {
+  width: 125mm;
+  min-height: 125mm;
+  background: #fff;
+  padding: 6mm;
+  overflow: hidden;
+  position: relative;
+}
+.print-page-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+}
+
+/* Hidden print containers on screen */
+#bulk-print-container { display: none; }
+
+/* Print CSS */
+@media print {
+  .no-print { display: none !important; }
+
+  @page { size: 125mm 125mm; margin: 0; }
+
+  html, body { margin: 0; padding: 0; background: #fff !important; }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    animation: none !important;
+  }
+  .print-page {
+    box-shadow: none !important;
+    border: none !important;
+    overflow: hidden !important;
+    page-break-inside: avoid;
+    margin: 0;
+    padding: 6mm;
+    width: 125mm !important;
+    height: 125mm !important;
+    box-sizing: border-box !important;
+  }
+  .print-page-wrapper {
+    padding: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+    background: none !important;
+  }
+
+  /* Bulk print mode */
+  body.bulk-print-mode > *:not(#bulk-print-container) {
+    display: none !important;
+  }
+  body.bulk-print-mode #bulk-print-container {
+    display: block !important;
+  }
+
+  /* Single puzzle print modes */
+  body.print-board > *:not(main) { display: none !important; }
+  body.print-board main > *:not(#puzzle-display) { display: none !important; }
+  body.print-board .solution-page-section { display: none !important; }
+  body.print-board .puzzle-page-section { display: flex !important; }
+
+  body.print-solution > *:not(main) { display: none !important; }
+  body.print-solution main > *:not(#puzzle-display) { display: none !important; }
+  body.print-solution .puzzle-page-section { display: none !important; }
+  body.print-solution .solution-page-section { display: flex !important; }
+}
+
+.difficulty-btn { transition: all 150ms ease; }
+.difficulty-btn.active { background: #272320; color: #fffbf8; }
+
+.generating-pulse { animation: pulse 1.5s ease-in-out infinite; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.bulk-progress-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #efeae7;
+  overflow: hidden;
+}
+.bulk-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: #272320;
+  transition: width 200ms ease;
+}
+
+.bulk-print-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  page-break-after: always;
+  box-sizing: border-box;
+  background: white;
+}
+.card-125 {
+  width: 125mm;
+  height: 125mm;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: none;
+  position: relative;
+  background: white;
+  padding: 6mm;
+  display: flex;
+  flex-direction: column;
+}

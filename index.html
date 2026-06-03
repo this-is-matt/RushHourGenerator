@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rush Hour Puzzle Generator</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              foreground: { 100:'#fffbf8',150:'#f8f4f1',200:'#efeae7',250:'#e2ddd9',300:'#cfc9c5',350:'#b3ada8',400:'#98918b',450:'#746d68',550:'#635c57',600:'#5a544f',650:'#4c4642',700:'#3f3935',750:'#322d29',800:'#272320',850:'#1d1a17',900:'#14110e' },
+              background: { 100:'#fffbf8',150:'#f8f4f1',200:'#efeae7',250:'#e2ddd9',300:'#cfc9c5',350:'#b3ada8',400:'#98918b',450:'#746d68' },
+              accent:     { 100:'#f8f6f4',150:'#efeae7',200:'#e2ddd9',250:'#d1cbc6',300:'#bfb8b2',350:'#a39b94',400:'#877f77',450:'#6b635b',550:'#5a524b',600:'#4a433d',650:'#3d3732',700:'#322d28',750:'#272320',800:'#1d1a17',850:'#14110e',900:'#0c0a08' },
+              stroke:     { 100:'#fffbf8',150:'#fff3ea',200:'#f6e8dd',250:'#ebdbce',300:'#dac6b7',350:'#c1a996',400:'#a88c76',450:'#87674e',550:'#745740',600:'#6a4f39',650:'#59422f',700:'#493626' }
+            },
+            fontFamily: { sans: ['Inter', 'sans-serif'] },
+            borderRadius: { '3xl':'1.25rem','4xl':'1.5rem','5xl':'1.75rem','6xl':'2rem' }
+          }
+        }
+      };
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body class="bg-background-150 text-foreground-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="no-print bg-background-100 border-b border-stroke-200/30 px-4 md:px-6 py-4 sticky top-0 z-50">
+      <div class="max-w-4xl mx-auto flex items-center justify-between">
+        <h1 class="text-lg md:text-xl font-bold text-foreground-900 flex items-center gap-2">
+          <i data-lucide="grid-3x3" class="w-5 h-5 md:w-6 md:h-6"></i>
+          Rush Hour Puzzle Generator
+        </h1>
+        <span class="text-xs text-foreground-450 hidden md:inline">Sliding Block Puzzle for 3D Print</span>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl mx-auto w-full px-4 md:px-6 py-6 md:py-8">
+
+      <!-- Controls -->
+      <section class="no-print bg-background-100 rounded-2xl p-5 md:p-6 mb-6">
+        <div class="mb-5">
+          <label class="text-xs font-medium uppercase tracking-wide text-foreground-450 mb-3 block">Difficulty</label>
+          <div class="flex flex-wrap gap-2">
+            <button class="difficulty-btn px-4 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px]" data-diff="easy">Easy <span class="text-foreground-400 text-xs ml-1">(5–9)</span></button>
+            <button class="difficulty-btn active px-4 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px]" data-diff="medium">Medium <span class="text-foreground-400 text-xs ml-1">(10–15)</span></button>
+            <button class="difficulty-btn px-4 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px]" data-diff="hard">Hard <span class="text-foreground-400 text-xs ml-1">(16–20)</span></button>
+            <button class="difficulty-btn px-4 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px]" data-diff="expert">Expert <span class="text-foreground-400 text-xs ml-1">(21+)</span></button>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          <button id="generate-btn" class="flex items-center gap-2 bg-foreground-850 text-foreground-100 px-5 py-3 rounded-xl text-sm font-semibold min-h-[44px] hover:bg-foreground-900 transition-colors cursor-pointer">
+            <i data-lucide="shuffle" class="w-4 h-4"></i>
+            Generate New Puzzle
+          </button>
+          <span id="status-msg" class="text-sm text-foreground-450 hidden generating-pulse">
+            <i data-lucide="loader-2" class="w-4 h-4 inline animate-spin"></i>
+            Generating puzzle…
+          </span>
+          <span id="generate-error" class="hidden text-sm text-red-600 font-medium"></span>
+        </div>
+      </section>
+
+      <!-- Navigation & Print Controls -->
+      <section id="nav-section" class="no-print bg-background-100 rounded-2xl p-4 md:p-5 mb-6 hidden">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button id="prev-btn" class="flex items-center gap-1 px-3 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px] cursor-pointer hover:bg-background-250 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
+            </button>
+            <span id="puzzle-counter" class="text-sm font-medium text-foreground-700 tabular-nums">Puzzle 1 of 1</span>
+            <button id="next-btn" class="flex items-center gap-1 px-3 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px] cursor-pointer hover:bg-background-250 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="print-board-btn" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px] cursor-pointer hover:bg-background-250 transition-colors">
+              <i data-lucide="printer" class="w-4 h-4"></i> Print Puzzle
+            </button>
+            <button id="print-solution-btn" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px] cursor-pointer hover:bg-background-250 transition-colors">
+              <i data-lucide="list-ordered" class="w-4 h-4"></i> Print Solution
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bulk Print -->
+      <section class="no-print bg-background-100 rounded-2xl p-5 md:p-6 mb-6">
+        <div class="flex items-center gap-2 mb-5">
+          <i data-lucide="layers" class="w-5 h-5 text-foreground-600"></i>
+          <h2 class="text-base md:text-lg font-bold text-foreground-900">Bulk Print</h2>
+        </div>
+        <div class="mb-4">
+          <label class="text-xs font-medium uppercase tracking-wide text-foreground-450 mb-2 block">Number of puzzles to generate</label>
+          <input id="bulk-count" type="number" min="1" max="50" value="10" class="w-24 px-3 py-2 rounded-xl border border-stroke-200 bg-background-150 text-sm font-medium text-foreground-800 min-h-[44px] text-base" />
+        </div>
+        <div class="mb-5">
+          <label class="text-xs font-medium uppercase tracking-wide text-foreground-450 mb-3 block">Difficulty</label>
+          <div class="flex flex-wrap gap-2">
+            <button class="bulk-diff-btn difficulty-btn px-4 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px]" data-diff="easy">Easy <span class="text-foreground-400 text-xs ml-1">(5–9)</span></button>
+            <button class="bulk-diff-btn difficulty-btn active px-4 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px]" data-diff="medium">Medium <span class="text-foreground-400 text-xs ml-1">(10–15)</span></button>
+            <button class="bulk-diff-btn difficulty-btn px-4 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px]" data-diff="hard">Hard <span class="text-foreground-400 text-xs ml-1">(16–20)</span></button>
+            <button class="bulk-diff-btn difficulty-btn px-4 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px]" data-diff="expert">Expert <span class="text-foreground-400 text-xs ml-1">(21+)</span></button>
+          </div>
+        </div>
+        <div id="bulk-actions" class="flex flex-col sm:flex-row gap-3 mb-4">
+          <button id="bulk-front-btn" class="flex items-center justify-center gap-2 bg-foreground-850 text-foreground-100 px-5 py-3 rounded-xl text-sm font-semibold min-h-[44px] hover:bg-foreground-900 transition-colors cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            Print — Front Only
+          </button>
+          <button id="bulk-double-btn" class="flex items-center justify-center gap-2 bg-foreground-850 text-foreground-100 px-5 py-3 rounded-xl text-sm font-semibold min-h-[44px] hover:bg-foreground-900 transition-colors cursor-pointer">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            Print — Double Sided
+          </button>
+        </div>
+        <div id="bulk-progress-area" class="hidden">
+          <div class="flex items-center justify-between mb-2">
+            <span id="bulk-progress-text" class="text-sm text-foreground-600 font-medium generating-pulse">Generating puzzle 1 of 10…</span>
+            <button id="bulk-cancel-btn" class="flex items-center gap-1 px-3 py-2 rounded-xl text-sm font-medium bg-background-200 text-foreground-700 min-h-[44px] cursor-pointer hover:bg-background-250 transition-colors">
+              <i data-lucide="x" class="w-4 h-4"></i> Cancel
+            </button>
+          </div>
+          <div class="bulk-progress-bar">
+            <div id="bulk-progress-fill" class="bulk-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div id="bulk-error" class="hidden mt-3 text-sm text-red-600 font-medium"></div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="empty-state" class="bg-background-100 rounded-2xl p-8 md:p-12 text-center">
+        <i data-lucide="puzzle" class="w-12 h-12 text-foreground-300 mx-auto mb-4"></i>
+        <p class="text-foreground-600 font-medium mb-1">No puzzles generated yet</p>
+        <p class="text-sm text-foreground-450">Select a difficulty and click "Generate New Puzzle" to begin.</p>
+      </section>
+
+      <!-- Puzzle Display -->
+      <div id="puzzle-display" class="hidden">
+        <!-- Page 1: Puzzle Board -->
+        <section class="puzzle-page-section print-page-wrapper mb-4">
+          <div id="puzzle-page-1" class="print-page" style="border: 1px solid #e2ddd9; border-radius: 4px; box-shadow: 0 2px 8px rgba(20,17,14,0.06);">
+            <div style="text-align:center; margin-bottom:4mm;">
+              <span id="p1-title" style="font-family:'Inter',sans-serif; font-size:9pt; font-weight:600; color:#000;">Puzzle #1</span>
+            </div>
+            <div style="display:flex; justify-content:center; align-items:center;">
+              <svg id="board-svg" viewBox="-10 -10 640 620" style="width:105mm; height:105mm;"></svg>
+            </div>
+            <div style="text-align:center; margin-top:4mm;">
+              <span id="p1-difficulty" style="font-family:'Inter',sans-serif; font-size:7pt; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:#000;">MEDIUM</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Page 2: Solution -->
+        <section class="solution-page-section print-page-wrapper">
+          <div id="puzzle-page-2" class="print-page" style="border: 1px solid #e2ddd9; border-radius: 4px; box-shadow: 0 2px 8px rgba(20,17,14,0.06);">
+            <div style="text-align:center; margin-bottom:4mm;">
+              <span id="p2-title" style="font-family:'Inter',sans-serif; font-size:9pt; font-weight:600; color:#000;">Puzzle #1 — Solution</span>
+            </div>
+            <div id="solution-list" style="font-family:'Inter',sans-serif; font-size:8pt; color:#000; line-height:1.4; padding: 0 4mm; column-gap: 6mm;"></div>
+            <div style="text-align:center; margin-top:4mm;">
+              <span id="p2-total" style="font-family:'Inter',sans-serif; font-size:8pt; font-weight:600; color:#000;">Total moves: 0</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+    <footer class="no-print py-8 mt-auto text-center">
+      <p class="text-xs text-foreground-450">Rush Hour Puzzle Generator</p>
+    </footer>
+
+    <!-- Hidden bulk print container -->
+    <div id="bulk-print-container"></div>
+
+    <script src="engine.js"></script>
+    <script src="render.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
